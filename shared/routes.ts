@@ -68,7 +68,10 @@ export const api = {
     checkIn: {
       method: 'POST' as const,
       path: '/api/attendance/checkin',
-      // No input needed, takes current user and time
+      input: z.object({
+        date: z.string().optional(), // YYYY-MM-DD for past dates
+        time: z.string().optional(), // HH:mm:ss for past dates
+      }).optional(),
       responses: {
         201: z.object({ 
           attendance: z.custom<typeof attendance.$inferSelect>(),

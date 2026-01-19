@@ -113,24 +113,33 @@ export async function registerRoutes(
 
   app.post(api.attendance.checkIn.path, authenticateToken, async (req, res) => {
     const userId = (req as any).user.id;
-    const now = new Date();
-    const dateStr = format(now, 'yyyy-MM-dd');
-    const timeStr = format(now, 'HH:mm:ss');
+    try {
+      const input = api.attendance.checkIn.input.parse(req.body);
+      const now = new Date();
+      
+      const dateStr = input?.date || format(now, 'yyyy-MM-dd');
+      const timeStr = input?.time || format(now, 'HH:mm:ss');
 
-    // Check if already checked in
-    const existing = await storage.getAttendanceByDate(userId, dateStr);
-    if (existing) {
-      return res.status(400).json({ message: "You have already checked in today." });
+      // Check if already checked in on that specific date
+      const existing = await storage.getAttendanceByDate(userId, dateStr);
+      if (existing) {
+        return res.status(400).json({ message: `You have already checked in for ${dateStr}.` });
+      }
+
+      const attendance = await storage.createAttendance({
+        userId,
+        date: dateStr,
+        time: timeStr,
+        source: input?.date ? "MANUAL" : "WEB"
+      });
+
+      res.status(201).json({ attendance, message: "Check-in successful!" });
+    } catch (err) {
+      if (err instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid input" });
+      }
+      throw err;
     }
-
-    const attendance = await storage.createAttendance({
-      userId,
-      date: dateStr,
-      time: timeStr,
-      source: "WEB"
-    });
-
-    res.status(201).json({ attendance, message: "Check-in successful!" });
   });
 
   app.get(api.attendance.monthStats.path, authenticateToken, async (req, res) => {

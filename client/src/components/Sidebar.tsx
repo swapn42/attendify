@@ -5,11 +5,13 @@ import {
   History, 
   Settings, 
   LogOut, 
-  CheckCircle2 
+  CheckCircle2,
+  X
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Button } from "./ui/button";
 
-export function Sidebar() {
+export function Sidebar({ onClose }: { onClose?: () => void }) {
   const [location] = useLocation();
   const logout = useLogout();
   const { user } = useUser();
@@ -21,13 +23,20 @@ export function Sidebar() {
   ];
 
   return (
-    <div className="h-screen w-64 bg-card border-r border-border flex flex-col fixed left-0 top-0 z-50 shadow-sm">
+    <div className="h-full w-full bg-card border-r border-border flex flex-col shadow-sm">
       <div className="p-8 pb-4">
-        <div className="flex items-center gap-2 mb-8">
-          <div className="h-8 w-8 rounded-lg bg-primary flex items-center justify-center text-primary-foreground">
-            <CheckCircle2 className="h-5 w-5" />
+        <div className="flex items-center justify-between mb-8">
+          <div className="flex items-center gap-2">
+            <div className="h-8 w-8 rounded-lg bg-primary flex items-center justify-center text-primary-foreground">
+              <CheckCircle2 className="h-5 w-5" />
+            </div>
+            <h1 className="font-sans font-bold text-xl tracking-tight">Attendify</h1>
           </div>
-          <h1 className="font-sans font-bold text-xl tracking-tight">Attendify</h1>
+          {onClose && (
+            <Button variant="ghost" size="icon" onClick={onClose} className="md:hidden">
+              <X className="h-6 w-6" />
+            </Button>
+          )}
         </div>
       </div>
 

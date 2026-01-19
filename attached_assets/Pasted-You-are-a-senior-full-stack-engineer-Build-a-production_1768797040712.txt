@@ -1,0 +1,125 @@
+You are a senior full-stack engineer.
+
+Build a production-ready Web Application for an "Office Check-In & Attendance Tracking System" using the following requirements.
+
+==============================
+CORE REQUIREMENTS
+==============================
+
+1. AUTHENTICATION
+- Implement user registration and login using Email + Password
+- Use JWT authentication
+- Securely hash passwords
+- Persist sessions across refresh
+
+2. CHECK-IN FEATURE
+- Provide a "Check In" button
+- Allow ONLY one check-in per user per calendar day
+- On check-in, store:
+  - userId
+  - date (YYYY-MM-DD)
+  - time
+  - source = "WEB"
+- If already checked in today, disable the button and show a message
+
+3. ATTENDANCE LOGIC
+- Track attendance by calendar month
+- Default monthly target = 12 days
+- Automatically reset count on the 1st of every month
+- Keep historical data for previous months
+
+4. DASHBOARD (WEB UI)
+- Show:
+  - Attendance count (e.g. 8 / 12)
+  - Remaining days
+  - Progress bar
+  - Compliance status (Completed / Pending)
+- Display attendance history in a table
+
+5. REMINDERS
+- Implement reminder logic:
+  - Weekly reminder if attendance < 12
+  - Strong reminder in last 5 days of month
+- Use email reminders (console log is acceptable for MVP)
+- Use cron jobs / scheduled tasks
+
+6. SETTINGS
+- Allow user to:
+  - Change monthly target
+  - Enable/disable reminders
+
+==============================
+TECH STACK (MANDATORY)
+==============================
+
+Frontend:
+- React.js
+- Vite
+- Tailwind CSS
+
+Backend:
+- Node.js
+- Express.js
+- JWT authentication
+
+Database:
+- SQLite for MVP
+- Use proper schema & migrations
+
+==============================
+API REQUIREMENTS
+==============================
+
+Create REST APIs:
+- POST /auth/register
+- POST /auth/login
+- POST /attendance/checkin
+- GET /attendance/month
+- GET /attendance/history
+- GET /user/settings
+- PUT /user/settings
+
+==============================
+PROJECT STRUCTURE
+==============================
+
+/frontend
+  /src
+    /pages
+    /components
+    /services
+    App.jsx
+
+/backend
+  /routes
+  /controllers
+  /models
+  /middlewares
+  server.js
+
+/database
+  schema.sql
+
+==============================
+QUALITY REQUIREMENTS
+==============================
+
+- Clean code
+- Proper error handling
+- Input validation
+- Comments where logic is complex
+- README with setup steps
+
+==============================
+DELIVERABLE
+==============================
+
+Generate:
+- Full backend (Express + SQLite)
+- Full frontend (React dashboard)
+- Database schema.sql
+- Sample .env file
+- Instructions to run inside Replit
+
+Do NOT explain concepts.
+Produce working code only.

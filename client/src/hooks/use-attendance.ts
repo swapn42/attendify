@@ -34,10 +34,14 @@ export function useCheckIn() {
   const { toast } = useToast();
 
   return useMutation({
-    mutationFn: async () => {
+    mutationFn: async (data?: { date?: string; time?: string }) => {
       const res = await fetch(api.attendance.checkIn.path, {
         method: api.attendance.checkIn.method,
-        headers: getAuthHeaders(),
+        headers: {
+          ...getAuthHeaders(),
+          "Content-Type": "application/json",
+        },
+        body: data ? JSON.stringify(data) : undefined,
       });
       
       if (!res.ok) {

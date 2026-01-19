@@ -9,17 +9,49 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { 
   PieChart, Pie, Cell, ResponsiveContainer, Tooltip 
 } from "recharts";
-import { CheckCircle2, Calendar, Target, Clock, AlertCircle, Loader2 } from "lucide-react";
+import { CheckCircle2, Calendar as CalendarIcon, Target, Clock, AlertCircle, Loader2, Plus } from "lucide-react";
 import { format } from "date-fns";
 import { motion } from "framer-motion";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  DialogFooter,
+} from "@/components/ui/dialog";
+import { Calendar } from "@/components/ui/calendar";
+import { useState } from "react";
+import { useToast } from "@/hooks/use-toast";
+import { queryClient } from "@/lib/queryClient";
 
 export default function Dashboard() {
   const { user } = useUser();
   const { data: stats, isLoading } = useMonthlyStats();
   const checkInMutation = useCheckIn();
+  const { toast } = useToast();
+  const [selectedDate, setSelectedDate] = useState<Date | undefined>(new Date());
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
 
   const handleCheckIn = () => {
-    checkInMutation.mutate();
+    checkInMutation.mutate(undefined);
+  };
+
+  const handlePastCheckIn = () => {
+    if (!selectedDate) return;
+    
+    checkInMutation.mutate({ 
+      date: format(selectedDate, "yyyy-MM-dd") 
+    }, {
+      onSuccess: () => {
+        setIsDialogOpen(false);
+        toast({
+          title: "Success",
+          description: "Past check-in added successfully.",
+        });
+      }
+    });
   };
 
   const chartData = stats ? [
@@ -28,10 +60,6 @@ export default function Dashboard() {
   ] : [];
 
   const today = format(new Date(), "EEEE, MMMM do, yyyy");
-
-  // Determine if check-in is disabled (naively for UI, backend validates strictly)
-  // In a real app, we'd check if `lastCheckInDate === today` from stats or history
-  const isCheckedInToday = false; // Logic simplified for this scope, backend handles it
 
   return (
     <Layout>
@@ -62,7 +90,7 @@ export default function Dashboard() {
                 </p>
               </div>
               
-              <div className="mt-8 flex items-center gap-4">
+              <div className="mt-8 flex flex-wrap items-center gap-4">
                 <Button 
                   size="lg" 
                   onClick={handleCheckIn}
@@ -81,8 +109,48 @@ export default function Dashboard() {
                     </>
                   )}
                 </Button>
+
+                <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+                  <DialogTrigger asChild>
+                    <Button 
+                      variant="outline" 
+                      size="lg"
+                      className="bg-primary/20 hover:bg-primary/30 text-white border-primary/30 h-14 px-6 rounded-xl"
+                    >
+                      <Plus className="mr-2 h-5 w-5" />
+                      Add Past Day
+                    </Button>
+                  </DialogTrigger>
+                  <DialogContent className="sm:max-w-[425px]">
+                    <DialogHeader>
+                      <DialogTitle>Add Past Check-in</DialogTitle>
+                      <DialogDescription>
+                        Missed a day? Select a past date to mark your attendance.
+                      </DialogDescription>
+                    </DialogHeader>
+                    <div className="flex justify-center py-4">
+                      <Calendar
+                        mode="single"
+                        selected={selectedDate}
+                        onSelect={setSelectedDate}
+                        disabled={(date) => date > new Date()}
+                        initialFocus
+                      />
+                    </div>
+                    <DialogFooter>
+                      <Button 
+                        onClick={handlePastCheckIn} 
+                        disabled={!selectedDate || checkInMutation.isPending}
+                        className="w-full"
+                      >
+                        {checkInMutation.isPending ? "Adding..." : "Confirm Check-in"}
+                      </Button>
+                    </DialogFooter>
+                  </DialogContent>
+                </Dialog>
+
                 {checkInMutation.isError && (
-                  <div className="flex items-center gap-2 text-red-200 bg-red-900/20 px-4 py-2 rounded-lg">
+                  <div className="flex items-center gap-2 text-red-200 bg-red-900/20 px-4 py-2 rounded-lg w-full md:w-auto">
                     <AlertCircle className="h-4 w-4" />
                     <span className="text-sm font-medium">{checkInMutation.error?.message}</span>
                   </div>
@@ -144,7 +212,7 @@ export default function Dashboard() {
           <StatCard
             title="Present Days"
             value={stats?.current}
-            icon={Calendar}
+            icon={CalendarIcon}
             loading={isLoading}
             description="This month"
           />

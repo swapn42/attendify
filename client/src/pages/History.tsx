@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/table";
 import { Skeleton } from "@/components/ui/skeleton";
 import { format, parseISO } from "date-fns";
-import { CheckCircle2, Monitor, Smartphone } from "lucide-react";
+import { CheckCircle2, Monitor, Smartphone, Edit3 } from "lucide-react";
 import { motion } from "framer-motion";
 
 export default function HistoryPage() {
@@ -44,7 +44,7 @@ export default function HistoryPage() {
                 ))}
               </div>
             ) : data?.history && data.history.length > 0 ? (
-              <div className="rounded-md border">
+              <div className="rounded-md border overflow-hidden">
                 <Table>
                   <TableHeader>
                     <TableRow className="bg-muted/50">
@@ -79,6 +79,8 @@ export default function HistoryPage() {
                           <div className="flex items-center gap-2 text-muted-foreground">
                             {record.source === "WEB" ? (
                               <Monitor className="h-4 w-4" />
+                            ) : record.source === "MANUAL" ? (
+                              <Edit3 className="h-4 w-4" />
                             ) : (
                               <Smartphone className="h-4 w-4" />
                             )}
